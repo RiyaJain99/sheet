@@ -50,7 +50,7 @@ export function useSharing() {
       setError(null)
 
       try {
-        const sheetRef = doc(db, 'sheets', sheetId)
+        const sheetRef = doc(db, 'documents', sheetId)
         const sheetSnap = await getDoc(sheetRef)
 
         if (!sheetSnap.exists()) {
@@ -110,7 +110,7 @@ export function useSharing() {
       setError(null)
 
       try {
-        const sheetRef = doc(db, 'sheets', sheetId)
+        const sheetRef = doc(db, 'documents', sheetId)
         const sheetSnap = await getDoc(sheetRef)
 
         if (!sheetSnap.exists()) {
@@ -144,11 +144,32 @@ export function useSharing() {
     [user?.uid]
   )
 
+  const getShareSettings = useCallback(async (sheetId: string) => {
+    try {
+      const sheetRef = doc(db, 'documents', sheetId)
+      const sheetSnap = await getDoc(sheetRef)
+      if (!sheetSnap.exists()) {
+        throw new Error('Sheet not found')
+      }
+
+      const data = sheetSnap.data() as Partial<ShareSettings>
+      return {
+        permissions: data.permissions || {},
+        sharedWith: data.sharedWith || [],
+      } as ShareSettings
+    } catch (err) {
+      const errorMsg = err instanceof Error ? err.message : 'Failed to load share settings'
+      setError(errorMsg)
+      return null
+    }
+  }, [])
+
   return {
     generateShareLink,
     copyLinkToClipboard,
     updatePermissions,
     removeSharedUser,
+    getShareSettings,
     loading,
     error,
   }

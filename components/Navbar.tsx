@@ -117,8 +117,13 @@ export default function Navbar({ sheetName, sheetId = '' }: NavbarProps) {
             <IconWithTooltip label={canUseSheetActions ? 'Share' : 'Sign in to share'}>
               <button
                 type="button"
-                onClick={() => canUseSheetActions && setShowShareModal(true)}
-                disabled={!canUseSheetActions}
+                onClick={() => {
+                  if (canUseSheetActions) {
+                    setShowShareModal(true)
+                  } else {
+                    void handleSignIn()
+                  }
+                }}
                 className="icon-btn flex items-center gap-1.5 px-2.5 sm:px-3"
                 aria-label="Share"
                 title={canUseSheetActions ? 'Share' : 'Sign in to share'}
@@ -147,8 +152,13 @@ export default function Navbar({ sheetName, sheetId = '' }: NavbarProps) {
             <IconWithTooltip label={canUseSheetActions ? 'Settings' : 'Sign in to open settings'}>
               <button
                 type="button"
-                onClick={() => canUseSheetActions && setShowSettingsModal(true)}
-                disabled={!canUseSheetActions}
+                onClick={() => {
+                  if (canUseSheetActions) {
+                    setShowSettingsModal(true)
+                  } else {
+                    void handleSignIn()
+                  }
+                }}
                 className="icon-btn"
                 aria-label="Settings"
                 title={canUseSheetActions ? 'Settings' : 'Sign in to open settings'}

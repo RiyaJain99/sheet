@@ -1,5 +1,5 @@
 import { initializeApp, getApps, FirebaseApp } from 'firebase/app'
-import { getAuth, GoogleAuthProvider, signInWithPopup, signOut as fbSignOut, onAuthStateChanged, type User } from 'firebase/auth'
+import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, signOut as fbSignOut, onAuthStateChanged, type User } from 'firebase/auth'
 import {
   getFirestore,
   collection,
@@ -59,8 +59,31 @@ async function signInWithGoogle() {
     throw new Error('Firebase credentials not configured. Please create a .env.local file with your Firebase project credentials. See FIREBASE_SETUP.md for instructions.')
   }
   
-  const result = await signInWithPopup(authInstance, provider)
-  return result.user
+  try {
+    const result = await signInWithPopup(authInstance, provider)
+    return result.user
+  } catch (error: any) {
+    const code = error?.code || ''
+
+    if (code === 'auth/popup-blocked' || code === 'auth/cancelled-popup-request') {
+      await signInWithRedirect(authInstance, provider)
+      return null
+    }
+
+    if (code === 'auth/unauthorized-domain') {
+      throw new Error('This domain is not authorized in Firebase Auth. Add localhost to Authorized domains in Firebase Console > Authentication > Settings.')
+    }
+
+    if (code === 'auth/operation-not-allowed') {
+      throw new Error('Google sign-in is not enabled. Enable Google provider in Firebase Console > Authentication > Sign-in method.')
+    }
+
+    if (code === 'auth/invalid-api-key') {
+      throw new Error('Invalid Firebase API key. Check your NEXT_PUBLIC_FIREBASE_* values in .env.local.')
+    }
+
+    throw error
+  }
 }
 
 async function signOut() {

@@ -69,6 +69,11 @@ export default function AuthUI() {
               {error}
             </div>
           )}
+          {!isConfigured && !error && (
+            <div className="px-3 py-1.5 bg-amber-50 border border-amber-200 rounded text-xs text-amber-700 max-w-xs">
+              Firebase env vars missing. See FIREBASE_SETUP.md.
+            </div>
+          )}
           <button
             onClick={() => void handleSignIn()}
             disabled={!isConfigured}

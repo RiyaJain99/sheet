@@ -73,6 +73,14 @@ export default function Cell({
         value={isActive ? (rawValue ?? '') : String(displayValue ?? '')}
         onChange={(e: ChangeEvent<HTMLInputElement>) => onChange(e.target.value)}
         onKeyDown={(e: KeyboardEvent<HTMLInputElement>) => {
+          if (e.key === 'Tab') {
+            e.preventDefault()
+            onNavigate('right')
+          }
+          if (e.key === 'Enter') {
+            e.preventDefault()
+            onNavigate('down')
+          }
           if (e.key === 'ArrowLeft') onNavigate('left')
           if (e.key === 'ArrowRight') onNavigate('right')
           if (e.key === 'ArrowUp') onNavigate('up')
@@ -83,4 +91,3 @@ export default function Cell({
     </div>
   )
 }
-

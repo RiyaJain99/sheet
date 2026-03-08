@@ -13,7 +13,7 @@ interface ShareModalProps {
 }
 
 export default function ShareModal({ isOpen, onClose, sheetId, sheetName }: ShareModalProps) {
-  const { generateShareLink, copyLinkToClipboard, updatePermissions, removeSharedUser } =
+  const { generateShareLink, copyLinkToClipboard, updatePermissions, removeSharedUser, getShareSettings } =
     useSharing()
   const [copied, setCopied] = React.useState(false)
   const [email, setEmail] = React.useState('')
@@ -23,6 +23,28 @@ export default function ShareModal({ isOpen, onClose, sheetId, sheetName }: Shar
     Array<{ email: string; permission: Permission }>
   >([])
   const [error, setError] = React.useState<string | null>(null)
+
+  React.useEffect(() => {
+    if (!isOpen) return
+    let isMounted = true
+
+    const loadShareSettings = async () => {
+      const settings = await getShareSettings(sheetId)
+      if (!isMounted || !settings) return
+      setSharedUsers(
+        settings.sharedWith.map((u) => ({
+          email: u.email,
+          permission: u.permission,
+        }))
+      )
+    }
+
+    void loadShareSettings()
+
+    return () => {
+      isMounted = false
+    }
+  }, [isOpen, sheetId, getShareSettings])
 
   const shareLink = generateShareLink(sheetId)
 

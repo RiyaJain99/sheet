@@ -25,7 +25,7 @@ export function useSheetSettings() {
       setError(null)
 
       try {
-        const sheetRef = doc(db, 'sheets', sheetId)
+        const sheetRef = doc(db, 'documents', sheetId)
         const sheetSnap = await getDoc(sheetRef)
 
         if (!sheetSnap.exists()) {
@@ -35,7 +35,7 @@ export function useSheetSettings() {
         const sheetData = sheetSnap.data()
 
         // Verify user is owner
-        if (sheetData.ownerId !== user.uid && sheetData.createdBy !== user.uid) {
+        if (sheetData.ownerId && sheetData.ownerId !== user.uid) {
           throw new Error('You do not have permission to rename this sheet')
         }
 
@@ -69,7 +69,7 @@ export function useSheetSettings() {
       setError(null)
 
       try {
-        const sheetRef = doc(db, 'sheets', sheetId)
+        const sheetRef = doc(db, 'documents', sheetId)
         const sheetSnap = await getDoc(sheetRef)
 
         if (!sheetSnap.exists()) {
@@ -79,7 +79,7 @@ export function useSheetSettings() {
         const sheetData = sheetSnap.data()
 
         // Verify user is owner
-        if (sheetData.ownerId !== user.uid && sheetData.createdBy !== user.uid) {
+        if (sheetData.ownerId && sheetData.ownerId !== user.uid) {
           throw new Error('You do not have permission to delete this sheet')
         }
 
@@ -107,7 +107,7 @@ export function useSheetSettings() {
       }
 
       try {
-        const sheetRef = doc(db, 'sheets', sheetId)
+        const sheetRef = doc(db, 'documents', sheetId)
         const sheetSnap = await getDoc(sheetRef)
 
         if (!sheetSnap.exists()) {
